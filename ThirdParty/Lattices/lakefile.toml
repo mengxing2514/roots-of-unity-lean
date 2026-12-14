@@ -1,0 +1,65 @@
+name = "lattices"
+version = "0.1.0"
+defaultTargets = ["LrrCompat"]
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+
+# Trusted: the machine, problems and complexity classes. It imports Mathlib and Batteries alone.
+
+[[lean_lib]]
+name = "CryptoDefs"
+globs = ["CryptoDefs.*"]
+leanOptions = { maxHeartbeats = 50000 }
+
+# Trusted: Turing machines, circuits and the other textbook notions of which Challenge/Machine speaks.
+[[lean_lib]]
+name = "PaperDefs"
+globs = ["PaperDefs.*"]
+
+# Trusted: further statements of the papers. It imports Mathlib, CryptoDefs and PaperDefs.
+[[lean_lib]]
+name = "PaperDetails"
+globs = ["PaperDetails.*"]
+
+# Trusted: the statements, each with sorry in place of its proof, for the tool Comparator.
+[[lean_lib]]
+name = "CryptoMeta"
+srcDir = "proof"
+globs = ["CryptoMeta.*"]
+precompileModules = true
+leanOptions = { maxHeartbeats = 50000 }
+
+# Untrusted: the library on the machine.
+[[lean_lib]]
+name = "Crypto"
+srcDir = "proof"
+globs = ["Crypto.*"]
+leanOptions = { maxHeartbeats = 50000 }
+
+# The theorems that relate the machine to textbook notions.
+[[lean_lib]]
+name = "QLStatement"
+srcDir = "proof"
+globs = ["QLStatement.*"]
+
+# Untrusted: programs on terms that import Lean and CryptoMeta alone, compiled to native code in the same way.
+[[lean_lib]]
+name = "QLMeta"
+srcDir = "proof"
+globs = ["QLMeta.*"]
+precompileModules = true
+
+# Untrusted: the proofs.
+[[lean_lib]]
+name = "QL"
+srcDir = "proof"
+globs = ["QL.*"]
+[[lean_lib]]
+name = "LrrCompat"

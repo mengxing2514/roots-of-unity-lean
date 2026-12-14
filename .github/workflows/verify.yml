@@ -1,0 +1,78 @@
+name: Verify Lean proofs
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**/*.md']
+  pull_request:
+    paths-ignore: ['**/*.md']
+  workflow_dispatch:
+    inputs:
+      clean:
+        description: Build the proofs without restoring a previous project build
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    env:
+      LEAN_NUM_THREADS: "2"
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1
+        with:
+          auto-config: "false"
+          use-mathlib-cache: "false"
+          use-github-cache: "false"
+          build: "false"
+          test: "false"
+          lint: "false"
+      - name: Fetch pinned dependencies and the required Mathlib cache
+        shell: bash
+        run: |
+          lake env true
+          find UnityRelations ThirdParty/Lattices .lake/packages/PFR/PFR .lake/packages/AddCombi/AddCombi \
+            -name '*.lean' -exec awk '/^((public|private|meta) +)*import (all )?Mathlib\./ {
+              for (i = 2; i <= NF; ++i) if ($i ~ /^Mathlib\./) {print $i; break}
+            }' {} + | sort -u > "$RUNNER_TEMP/imports"
+          mapfile -t modules < "$RUNNER_TEMP/imports"
+          test "${#modules[@]}" -gt 0
+          lake exe cache get "${modules[@]}"
+      # Keep dependency checkouts and the Mathlib download out of the project cache.
+      # Lake checks each module's build trace after restoring a compatible snapshot.
+      - name: Restore compiled proofs for incremental verification
+        if: ${{ !inputs.clean }}
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+        env:
+          lock: ${{ hashFiles('lean-toolchain', 'lakefile.toml', 'lake-manifest.json', 'ThirdParty/Lattices/lean-toolchain', 'ThirdParty/Lattices/lakefile.toml', 'ThirdParty/Lattices/lake-manifest.json') }}
+        with:
+          path: |
+            .lake/build
+            ThirdParty/Lattices/.lake/build
+            .lake/packages/PFR/.lake/build
+            .lake/packages/AddCombi/.lake/build
+          key: lean-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.lock }}-${{ hashFiles('UnityRelations.lean', 'UnityRelations/**/*.lean', 'ThirdParty/Lattices/**/*.lean') }}
+          restore-keys: |
+            lean-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.lock }}-
+      - name: Build the library
+        run: lake --wfail build UnityRelations
+      - name: Check statement types, module coverage and axiom dependencies
+        shell: bash
+        run: |
+          lake env lean -j1 -DwarningAsError=true Audit.lean | tee "$RUNNER_TEMP/audit"
+          count=$(git ls-files 'UnityRelations.lean' 'UnityRelations/*.lean' | wc -l)
+          grep -Fx "Loaded $count project modules." "$RUNNER_TEMP/audit"
+          diff -u Lean-audit.txt "$RUNNER_TEMP/audit"
+          git diff --exit-code -- lean-toolchain lake-manifest.json lakefile.toml

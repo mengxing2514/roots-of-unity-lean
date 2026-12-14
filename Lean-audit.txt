@@ -1,0 +1,214 @@
+Unity.theorem_1_1 : ∃ C, 0 < C ∧ Unity.RootColour.CountBound C ∧ Unity.WeightedField.FixedBound C
+def Unity.RootColour.IsRoot : ℂ → Prop :=
+fun z => ∃ n, 0 < n ∧ z ^ n = 1
+def Unity.RootColour.sumFibre : ℂ → ℕ → Set (Multiset ℂ) :=
+fun β n => {m | m.card = n ∧ (∀ x ∈ m, Unity.RootColour.IsRoot x) ∧ m.sum = β ∧ ∀ a ≤ m, a ≠ 0 → a.sum ≠ 0}
+def Unity.RootColour.CountBound : ℕ → Prop :=
+fun C => ∀ (β : ℂ) (n : ℕ), (Unity.RootColour.sumFibre β n).Finite ∧ (Unity.RootColour.sumFibre β n).ncard ≤ C ^ n
+def Unity.WeightedField.cyclotomicUnion : Set ℂ :=
+{z | ∃ n, 0 < n ∧ z ∈ Unity.FieldAxes.F n}
+def Unity.WeightedField.orderedFibre : {n : ℕ} → (Fin n → ℂ) → ℂ → Set (Fin n → ℂ) :=
+fun {n} a β =>
+  {z |
+    (∀ (i : Fin n), Unity.RootColour.IsRoot (z i)) ∧
+      ∑ i, a i * z i = β ∧ ∀ (I : Finset (Fin n)), I.Nonempty → ∑ i ∈ I, a i * z i ≠ 0}
+def Unity.WeightedField.FixedBound : ℕ → Prop :=
+fun D =>
+  ∀ (E : IntermediateField ℚ ℂ) (c : ℕ),
+    0 < c →
+      Even c →
+        ↑E ∩ Unity.WeightedField.cyclotomicUnion ⊆ ↑(Unity.FieldAxes.F c) →
+          ∀ (n : ℕ),
+            0 < n →
+              ∀ (a : Fin n → ℂ),
+                (∀ (i : Fin n), a i ∈ E) →
+                  (∀ (i : Fin n), a i ≠ 0) →
+                    ∀ (β : ℂ),
+                      (Unity.WeightedField.orderedFibre a β).Finite ∧
+                        (Unity.WeightedField.orderedFibre a β).ncard ≤ n.factorial * (D * c) ^ n
+'Unity.theorem_1_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+Unity.theorem_1_2 :
+  (∀ (k : ℕ), Finite (Unity.Growth.RotationClass k) ∧ Finite (Unity.Growth.Ordered k)) ∧
+    ∃ Lₒ L,
+      59 / 20 < Lₒ ∧
+        Lₒ ≤ L ∧
+          Filter.Tendsto (Unity.Growth.root fun k => ↑(Unity.Growth.N k)) Filter.atTop (nhds L) ∧
+            Filter.Tendsto (Unity.Growth.root (Unity.Growth.normalized fun k => ↑(Unity.Growth.Mone k))) Filter.atTop
+                (nhds Lₒ) ∧
+              (∃ e eₒ,
+                  Filter.Tendsto (fun k => e k / ↑k) Filter.atTop (nhds 0) ∧
+                    Filter.Tendsto (fun k => eₒ k / ↑k) Filter.atTop (nhds 0) ∧
+                      ∀ᶠ (k : ℕ) in Filter.atTop,
+                        ↑(Unity.Growth.N k) = L ^ (↑k + e k) ∧
+                          ↑(Unity.Growth.Mone k) = ↑(k - 1).factorial * Lₒ ^ (↑k + eₒ k)) ∧
+                ∀ᶠ (k : ℕ) in Filter.atTop,
+                  (59 / 20) ^ k ≤ ↑(Unity.Growth.N k) ∧ ↑(k - 1).factorial * (59 / 20) ^ k ≤ ↑(Unity.Growth.Mone k)
+def Unity.Growth.Minimal : Multiset ℂ → Prop :=
+fun s => s ≠ 0 ∧ (∀ z ∈ s, Unity.RootColour.IsRoot z) ∧ s.sum = 0 ∧ ∀ t ≤ s, t ≠ 0 → t.sum = 0 → t = s
+def Unity.Growth.Rotates : Multiset ℂ → Multiset ℂ → Prop :=
+fun s t => ∃ z, Unity.RootColour.IsRoot z ∧ Multiset.map (fun x => z * x) s = t
+@[reducible] def Unity.Growth.MinimalWord : ℕ → Type :=
+fun k => { s // s.card = k ∧ Unity.Growth.Minimal s }
+def Unity.Growth.rotationSetoid : (k : ℕ) → Setoid (Unity.Growth.MinimalWord k) :=
+fun k => Setoid.comap (fun s => ↑s) { r := Unity.Growth.Rotates, iseqv := Unity.Growth.rotates_equivalence }
+@[reducible] def Unity.Growth.RotationClass : ℕ → Type :=
+fun k => Quotient (Unity.Growth.rotationSetoid k)
+def Unity.Growth.N : ℕ → ℕ :=
+fun k => Nat.card (Unity.Growth.RotationClass k)
+def Unity.Growth.tupleBag.{u_1} : {α : Type u_1} → {n : ℕ} → (Fin n → α) → Multiset α :=
+fun {α} {n} f => Multiset.map f Finset.univ.val
+@[reducible] def Unity.Growth.Ordered : ℕ → Type :=
+fun k => { z // Unity.Growth.Minimal (1 ::ₘ Unity.Growth.tupleBag z) }
+def Unity.Growth.Mone : ℕ → ℕ :=
+fun k => Nat.card (Unity.Growth.Ordered k)
+def Unity.Growth.root : (ℕ → ℝ) → ℕ → ℝ :=
+fun c n => c n ^ (1 / ↑n)
+def Unity.Growth.normalized : (ℕ → ℝ) → ℕ → ℝ :=
+fun a k => a k / ↑(k - 1).factorial
+'Unity.theorem_1_2' depends on axioms: [propext, Classical.choice, Quot.sound]
+Unity.theorem_1_3 : Unity.Colouring13.Target
+def Unity.Colouring13.Independent : ℕ → Set Unity.Colouring13.Root → Prop :=
+fun H S =>
+  ∀ (T : Finset Unity.Colouring13.Root),
+    ↑T ⊆ S → ∀ (a : Unity.Colouring13.Root → ℤ), (∀ z ∈ T, |a z| ≤ ↑H) → ∑ z ∈ T, ↑(a z) * ↑z = 0 → ∀ z ∈ T, a z = 0
+def Unity.Colouring13.alpha : ℕ → Finset Unity.Colouring13.Root → ℕ :=
+fun H S => {T ∈ S.powerset | Unity.Colouring13.Independent H ↑T}.sup Finset.card
+def Unity.Colouring13.Palette : ℕ → ℕ → Prop :=
+fun H q => ∃ c, ∀ (t : Fin q), Unity.Colouring13.Independent H {z | c z = t}
+def Unity.Colouring13.chromatic : ℕ → ℕ :=
+fun H => sInf {q | Unity.Colouring13.Palette H q}
+def Unity.Colouring13.ratios : ℕ → Set ℝ :=
+fun H => {x | ∃ S, S.Nonempty ∧ x = ↑S.card / ↑(Unity.Colouring13.alpha H S)}
+def Unity.Colouring13.fractional : ℕ → ℝ :=
+fun H => sSup (Unity.Colouring13.ratios H)
+def Unity.Colouring13.Target : Prop :=
+∃ C,
+  0 ≤ C ∧
+    ∀ (H : ℕ),
+      1 ≤ H →
+        (∃ q, Unity.Colouring13.Palette H q) ∧
+          2 * Real.exp Real.eulerMascheroniConstant * Real.log (↑H + 1) ≤ Unity.Colouring13.fractional H ∧
+            Unity.Colouring13.fractional H ≤ ↑(Unity.Colouring13.chromatic H) ∧
+              ↑(Unity.Colouring13.chromatic H) ≤
+                2 * Real.exp Real.eulerMascheroniConstant * Real.log (↑H + 1) + C * Real.log (Real.log (3 * ↑H))
+'Unity.theorem_1_3' depends on axioms: [propext, Classical.choice, Quot.sound]
+Unity.theorem_1_4 :
+  (∀ (H k : ℕ), (Unity.Variable.Distinct H k).Finite ∧ (Unity.Variable.Bounded H k).Finite) ∧
+    ∃ c C,
+      0 < c ∧
+        0 < C ∧
+          ∀ᶠ (k : ℕ) in Filter.atTop,
+            ∀ (H : ℕ),
+              1 ≤ H →
+                c * min (Real.log (2 * ↑H)) (Real.log (Real.log (3 * ↑k))) ≤
+                    (↑(Unity.Variable.Distinct H k).ncard / ↑(k - 1).factorial) ^ (1 / ↑(k - 1)) ∧
+                  (↑(Unity.Variable.Distinct H k).ncard / ↑(k - 1).factorial) ^ (1 / ↑(k - 1)) ≤
+                      (↑(Unity.Variable.Bounded H k).ncard / ↑(k - 1).factorial) ^ (1 / ↑(k - 1)) ∧
+                    (↑(Unity.Variable.Bounded H k).ncard / ↑(k - 1).factorial) ^ (1 / ↑(k - 1)) ≤
+                      C * min (Real.log (2 * ↑H)) (Real.log (Real.log (3 * ↑k)))
+Unity.theorem_1_5 :
+  (∀ (P : Set ℕ) (k : ℕ), (Unity.Variable.Rational P k).Finite) ∧
+    (∃ c C,
+        0 < c ∧
+          0 < C ∧
+            ∀ᶠ (k : ℕ) in Filter.atTop,
+              ∃ m,
+                Squarefree m ∧
+                  c * ↑k * Real.log (Real.log ↑k) ≤ ↑m ∧
+                    ↑m ≤ C * ↑k * Real.log (Real.log ↑k) ∧
+                      (c * ↑k * Real.log (Real.log ↑k)) ^ k ≤
+                          ↑(Unity.Variable.Single {p | ↑p ≤ 2 * Real.log ↑k} k m).ncard ∧
+                        (Unity.Variable.Single {p | ↑p ≤ 2 * Real.log ↑k} k m).ncard ≤
+                            (Unity.Variable.Rational {p | ↑p ≤ 2 * Real.log ↑k} k).ncard ∧
+                          (Unity.Variable.Rational {p | ↑p ≤ 2 * Real.log ↑k} k).ncard ≤
+                              (Unity.Variable.Rational Set.univ k).ncard ∧
+                            ↑(Unity.Variable.Rational Set.univ k).ncard ≤ (C * ↑k * Real.log (Real.log ↑k)) ^ k) ∧
+      (∃ C,
+          1 ≤ C ∧
+            ∀ (P : Set ℕ) (k : ℕ),
+              ↑(Unity.Variable.Rational P k).ncard ≤
+                ↑k.factorial * (C * Unity.PrimeProducts.rho P (Real.log (2 * ↑k))) ^ k) ∧
+        ∀ (P : Set ℕ),
+          (∃ C, 0 < C ∧ ∀ (k : ℕ), ↑(Unity.Variable.Rational P k).ncard ≤ ↑k.factorial * C ^ k) ↔
+            Summable fun p => (↑↑p)⁻¹
+def Unity.Variable.Normalized : {k : ℕ} → (Fin k → ℂ) → Prop :=
+fun {k} z => ∀ (i : Fin k), ↑i + 1 = k → z i = 1
+def Unity.Variable.Minimal : {k : ℕ} → (Fin k → ℂ) → Prop :=
+fun {k} w => ∑ i, w i = 0 ∧ ∀ (I : Finset (Fin k)), I.Nonempty → I ≠ Finset.univ → ∑ i ∈ I, w i ≠ 0
+def Unity.Variable.Bounded : ℕ → (k : ℕ) → Set (Fin k → ℂ) :=
+fun H k =>
+  {z |
+    Unity.Variable.Normalized z ∧
+      (∀ (i : Fin k), Unity.RootColour.IsRoot (z i)) ∧
+        ∃ b, (∀ (i : Fin k), b i ≠ 0 ∧ (b i).natAbs ≤ H) ∧ Unity.Variable.Minimal fun i => ↑(b i) * z i}
+def Unity.Variable.Distinct : ℕ → (k : ℕ) → Set (Fin k → ℂ) :=
+fun H k =>
+  {z |
+    Unity.Variable.Normalized z ∧
+      (∀ (i : Fin k), Unity.RootColour.IsRoot (z i)) ∧
+        Function.Injective z ∧
+          ∃ b,
+            (∀ (i : Fin k), b i ≠ 0 ∧ (b i).natAbs ≤ H) ∧
+              (∀ (i : Fin k), ↑i + 1 = k → b i = -1) ∧ Unity.Variable.Minimal fun i => ↑(b i) * z i}
+def Unity.Variable.RootOn : Set ℕ → ℂ → Prop :=
+fun P z => ∃ m, 0 < m ∧ z ^ m = 1 ∧ ∀ (p : ℕ), Nat.Prime p → p ∣ m → p ∈ P
+def Unity.Variable.Rational : Set ℕ → (k : ℕ) → Set (Fin k → ℂ) :=
+fun P k =>
+  {z |
+    Unity.Variable.Normalized z ∧
+      (∀ (i : Fin k), Unity.Variable.RootOn P (z i)) ∧
+        ∃ b, (∀ (i : Fin k), b i ≠ 0) ∧ Unity.Variable.Minimal fun i => ↑(b i) * z i}
+def Unity.Variable.ExactOrder : {k : ℕ} → ℕ → (Fin k → ℂ) → Prop :=
+fun {k} m z => 0 < m ∧ (∀ (i : Fin k), z i ^ m = 1) ∧ ∀ (n : ℕ), (∀ (i : Fin k), z i ^ n = 1) → m ∣ n
+def Unity.Variable.Single : Set ℕ → (k : ℕ) → ℕ → Set (Fin k → ℂ) :=
+fun P k m => {z | z ∈ Unity.Variable.Rational P k ∧ Function.Injective z ∧ Unity.Variable.ExactOrder m z}
+def Unity.PrimeProducts.primeSet : Set ℕ → ℝ → Finset ℕ :=
+fun P x => {x ∈ ⌊x⌋₊.primesLE | x ∈ P}
+def Unity.PrimeProducts.rho : Set ℕ → ℝ → ℝ :=
+fun P x => ∏ p ∈ Unity.PrimeProducts.primeSet P x, ↑p / (↑p - 1)
+'Unity.theorem_1_4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Unity.theorem_1_5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Unity.HeightUniform.height' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Unity.RationalUpper.uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Unity.RowSampling.bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Unity.ProbeSupport.bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Unity.LeafGeometry.bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Unity.LeafEnergy.concentration' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Unity.dimension_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Unity.odd_model' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Unity.unit_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Unity.finite_colouring' depends on axioms: [propext, Classical.choice, Quot.sound]
+Unity.ColourLower.sharp_lower_majorant (H : ℕ) {q : ℝ} (hq : ∀ x ∈ Unity.Colouring13.ratios H, x ≤ q) :
+  2 * Real.exp Real.eulerMascheroniConstant * Real.log (↑H + 1) ≤ q
+'Unity.ColourLower.sharp_lower_majorant' depends on axioms: [propext, Classical.choice, Quot.sound]
+Unity.ColourLower.sharp_fractional_lower_unconditional (H : ℕ) :
+  ENNReal.ofReal (2 * Real.exp Real.eulerMascheroniConstant * Real.log (↑H + 1)) ≤
+    Unity.ColourLower.fractionalExtended H
+'Unity.ColourLower.sharp_fractional_lower_unconditional' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Unity.Marked.exists_family' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Unity.Growth.uniform_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Unity.Growth.rotation_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Unity.Growth.ordered_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Unity.Growth.critical_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+Unity.TreeCharge.Record.penalty_le (r : Unity.TreeCharge.Record) (h : r.Valid) {L C : ℝ} (hL : 12 ≤ L) (hC : 0 ≤ C)
+  (hlocal : Unity.TreeCharge.Record.Local L C r)
+  (h41 : Real.exp (-4 * ↑(Unity.TreeCharge.Record.weighted L r).leaves * L) ≤ r.product) :
+  r.penalty ≤ (6 * C + 94) * ↑(Unity.TreeCharge.Record.weighted L r).leaves
+Unity.RecordMass.balance.{u_1, u_2, u_3, u_4} {Ω : Type u_1} {R : Type u_2} {G : Type u_3} {Λ : R → Type u_4} {k : ℕ}
+  [Fintype Ω] [(t : R) → Fintype (Λ t)] (f : Unity.RecordMass.Records Ω R G Λ k) [Fintype R] {ξ : ℝ} {D : Ω → ℝ}
+  {V : R → Ω → ℝ} [Nonempty Ω] (h : Unity.RecordMass.FixedPoint f ξ D V) :
+  (∀ (x : Ω), 0 < D x) ∧ ∀ (x : Ω), ∑ t, f.mass t * Unity.RecordMass.density f t x = ξ
+Unity.RecordMass.solution_count.{u_1, u_2, u_3, u_4, u_5} {Ω : Type u_1} {R : Type u_2} {G : Type u_3}
+  {Λ : R → Type u_4} {k : ℕ} [Fintype Ω] [(t : R) → Fintype (Λ t)] (f : Unity.RecordMass.Records Ω R G Λ k) [Fintype R]
+  {D : Ω → ℝ} {V : R → Ω → ℝ} [Fintype G] [Nonempty Ω] {A : Type u_5} [Fintype A] {P C η E : ℝ} (hP : 1 ≤ P)
+  (hC : 0 ≤ C) (hη : 0 < η) (hη' : η ≤ 1) (hsmall : 8 * C * η ≤ 1) (h : Unity.RecordMass.FixedPoint f (η / P) D V)
+  (hw : Unity.RecordMass.LocalBound f (C * P)) (sets : A → Finset R)
+  (hd : ∀ (i j : A), i ≠ j → Disjoint (sets i) (sets j))
+  (hl : ∀ (i : A), f.z ^ k * Real.exp (-E * ↑k) ≤ ∑ t ∈ sets i, f.mass t) :
+  ↑(Fintype.card A) ≤ (2 * Real.exp E / η * ↑k * P) ^ k ∧
+    ↑(Fintype.card A) ≤ ↑k.factorial * (2 * Real.exp 1 * Real.exp E / η * P) ^ k
+'Unity.TreeCharge.Record.penalty_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Unity.RecordMass.balance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Unity.RecordMass.solution_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+Loaded 525 project modules.
+Checked the axiom dependencies of 6029 exported declarations.
