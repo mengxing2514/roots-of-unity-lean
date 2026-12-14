@@ -1,0 +1,180 @@
+{
+  "file": "explicit.ndjson",
+  "bytes": 424464617,
+  "sha256": "bb14d141fdaffdd921b5d633c065d46c5c8fc69d955c282984986249e647aee3",
+  "meta": {
+    "exporter": {
+      "name": "lean4export",
+      "version": "3.1.0"
+    },
+    "format": {
+      "version": "3.1.0"
+    },
+    "lean": {
+      "githash": "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9",
+      "version": "4.36.0"
+    }
+  },
+  "lines": 7886981,
+  "names": 370753,
+  "levels": 2400,
+  "expressions": 7456032,
+  "declaration_records": 57795,
+  "named_declarations": 59957,
+  "by_kind": {
+    "axiom": 3,
+    "ctor": 1129,
+    "def": 11340,
+    "inductive": 1031,
+    "opaque": 2,
+    "quot": 4,
+    "rec": 1033,
+    "thm": 45415
+  },
+  "axioms": {
+    "propext": {
+      "name_id": 2770,
+      "type_id": 14045
+    },
+    "Quot.sound": {
+      "name_id": 3159,
+      "type_id": 16311
+    },
+    "Classical.choice": {
+      "name_id": 5189,
+      "type_id": 39771
+    }
+  },
+  "unexpected_axioms": [],
+  "quotient_primitives": {
+    "Quot": "type",
+    "Quot.mk": "ctor",
+    "Quot.lift": "lift",
+    "Quot.ind": "ind"
+  },
+  "last_theorem": {
+    "name": "UniformCount.fixed_complex_bound_explicit",
+    "name_id": 28960,
+    "type": {
+      "id": 7455993,
+      "root": {
+        "forallE": {
+          "binderInfo": "default",
+          "body": 7455992,
+          "name": 904,
+          "type": 1
+        }
+      },
+      "visited": 247,
+      "truncated": false,
+      "direct_constants": [
+        "And",
+        "Complex",
+        "Complex.instAddCommMonoid",
+        "Complex.instMul",
+        "Complex.instOne",
+        "Complex.instSemiring",
+        "Complex.instZero",
+        "Decidable.byContradiction",
+        "Eq",
+        "Exists",
+        "Fin",
+        "Fin.fintype",
+        "Fin.mk",
+        "Finset",
+        "Finset.Nonempty",
+        "Finset.sum",
+        "Finset.univ",
+        "HMul.hMul",
+        "HPow.hPow",
+        "HSub.hSub",
+        "LE.le",
+        "LT.lt",
+        "Monoid.toNPow",
+        "NPow.toPow",
+        "Nat",
+        "Nat.decLt",
+        "Nat.factorial",
+        "Nat.instMonoid",
+        "Ne",
+        "Not",
+        "OfNat.ofNat",
+        "One.toOfNat1",
+        "Semiring.toMonoid",
+        "Set",
+        "Set.Finite",
+        "Set.ncard",
+        "Set.ofPred",
+        "UniformCount.fixed_complex_bound_explicit._proof_1",
+        "Zero.toOfNat0",
+        "instHMul",
+        "instHPow",
+        "instHSub",
+        "instLENat",
+        "instLTNat",
+        "instMulNat",
+        "instOfNatNat",
+        "instSubNat"
+      ]
+    },
+    "proof": {
+      "id": 7456031,
+      "root": {
+        "letE": {
+          "body": 7456030,
+          "name": 261,
+          "nondep": false,
+          "type": 7455995,
+          "value": 7456000
+        }
+      },
+      "visited": 237,
+      "truncated": false,
+      "direct_constants": [
+        "AddGroupWithOne.toAddMonoidWithOne",
+        "AddMonoidWithOne.toNatCast",
+        "Bool",
+        "Bool.true",
+        "Eq",
+        "Eq.refl",
+        "HPow.hPow",
+        "Mathlib.Meta.NormNum.IsNatPowT.bit0",
+        "Mathlib.Meta.NormNum.IsNatPowT.bit1",
+        "Mathlib.Meta.NormNum.IsNatPowT.run",
+        "Mathlib.Meta.NormNum.IsNatPowT.trans",
+        "Mathlib.Meta.NormNum.instAtLeastTwo",
+        "Mathlib.Meta.NormNum.isNat_le_true",
+        "Mathlib.Meta.NormNum.isNat_natCast",
+        "Mathlib.Meta.NormNum.isNat_ofNat",
+        "Mathlib.Meta.NormNum.isNat_pow",
+        "Monoid.toNPow",
+        "NPow.toPow",
+        "Nat",
+        "Nat.cast",
+        "Nat.instAddMonoidWithOne",
+        "Nat.instAtLeastTwoHAddOfNat",
+        "Nat.instMonoid",
+        "Nat.instNeZeroSucc",
+        "Nat.instSemiring",
+        "Nat.pow",
+        "OfNat.ofNat",
+        "Real",
+        "Real.instIsOrderedRing",
+        "Real.instMonoid",
+        "Real.instNatCast",
+        "Real.instRing",
+        "Real.partialOrder",
+        "Real.semiring",
+        "Ring.toAddGroupWithOne",
+        "UniformCount.Dense.dense_root_groups",
+        "UniformCount.Trial.RootErrorBound",
+        "UniformCount.Trial.uniform_of_root_error26",
+        "UniformCount.root_error_from_density",
+        "instHPow",
+        "instOfNatAtLeastTwo",
+        "instOfNatNat"
+      ]
+    }
+  },
+  "structural_audit": "PASS"
+}

@@ -1,0 +1,46 @@
+UniformCount.fixed_complex_bound :
+  ∃ C,
+    0 < C ∧
+      ∀ (k : ℕ) (hk : 2 ≤ k) (a : Fin k → ℂ),
+        (∀ (i : Fin k), a i ≠ 0) →
+          have solutions :=
+            {z |
+              (∀ (i : Fin k), ∃ m, 0 < m ∧ z i ^ m = 1) ∧
+                z ⟨k - 1, ⋯⟩ = 1 ∧
+                  ∑ i, a i * z i = 0 ∧ ∀ (I : Finset (Fin k)), I.Nonempty → I ≠ Finset.univ → ∑ i ∈ I, a i * z i ≠ 0};
+          solutions.Finite ∧ solutions.ncard ≤ k.factorial * C ^ k
+theorem UniformCount.fixed_complex_bound_explicit : ∀ (k : ℕ) (hk : 2 ≤ k) (a : Fin k → ℂ),
+  (∀ (i : Fin k), a i ≠ 0) →
+    have solutions :=
+      {z |
+        (∀ (i : Fin k), ∃ m, 0 < m ∧ z i ^ m = 1) ∧
+          z ⟨k - 1, ⋯⟩ = 1 ∧
+            ∑ i, a i * z i = 0 ∧ ∀ (I : Finset (Fin k)), I.Nonempty → I ≠ Finset.univ → ∑ i ∈ I, a i * z i ≠ 0};
+    solutions.Finite ∧ solutions.ncard ≤ k.factorial * (2 ^ 1000000) ^ k :=
+have h := UniformCount.root_error_from_density (2 ^ 26) UniformCount.Dense.dense_root_groups 26;
+UniformCount.Trial.uniform_of_root_error26
+  (Mathlib.Meta.NormNum.isNat_le_true
+    (Mathlib.Meta.NormNum.isNat_natCast (2 ^ 26) 67108864
+      (Mathlib.Meta.NormNum.isNat_pow (Eq.refl HPow.hPow) (Mathlib.Meta.NormNum.isNat_ofNat ℕ (Eq.refl 2))
+        (Mathlib.Meta.NormNum.isNat_ofNat ℕ (Eq.refl 26))
+        (Mathlib.Meta.NormNum.IsNatPowT.run
+          (Mathlib.Meta.NormNum.IsNatPowT.trans
+            (Mathlib.Meta.NormNum.IsNatPowT.trans Mathlib.Meta.NormNum.IsNatPowT.bit1
+              Mathlib.Meta.NormNum.IsNatPowT.bit0)
+            (Mathlib.Meta.NormNum.IsNatPowT.trans Mathlib.Meta.NormNum.IsNatPowT.bit1
+              Mathlib.Meta.NormNum.IsNatPowT.bit0)))))
+    (Mathlib.Meta.NormNum.isNat_pow (Eq.refl HPow.hPow) (Mathlib.Meta.NormNum.isNat_ofNat ℝ (Eq.refl 2))
+      (Mathlib.Meta.NormNum.isNat_ofNat ℕ (Eq.refl 26))
+      (Mathlib.Meta.NormNum.IsNatPowT.run
+        (Mathlib.Meta.NormNum.IsNatPowT.trans
+          (Mathlib.Meta.NormNum.IsNatPowT.trans Mathlib.Meta.NormNum.IsNatPowT.bit1 Mathlib.Meta.NormNum.IsNatPowT.bit0)
+          (Mathlib.Meta.NormNum.IsNatPowT.trans Mathlib.Meta.NormNum.IsNatPowT.bit1
+            Mathlib.Meta.NormNum.IsNatPowT.bit0))))
+    (Eq.refl true))
+  h
+'UniformCount.fixed_complex_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UniformCount.fixed_complex_bound_explicit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UniformCount.Dense.dense_root_groups' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UniformCount.Dense.root_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UniformCount.Trial.actual_error_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UniformCount.LocalPFR.exists_subspace' depends on axioms: [propext, Classical.choice, Quot.sound]

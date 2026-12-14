@@ -43,7 +43,7 @@ jobs:
         shell: bash
         run: |
           lake env true
-          find UnityRelations ThirdParty/Lattices .lake/packages/PFR/PFR .lake/packages/AddCombi/AddCombi \
+          find UnityRelations UniformCount ThirdParty/Lattices .lake/packages/PFR/PFR .lake/packages/AddCombi/AddCombi \
             -name '*.lean' -exec awk '/^((public|private|meta) +)*import (all )?Mathlib\./ {
               for (i = 2; i <= NF; ++i) if ($i ~ /^Mathlib\./) {print $i; break}
             }' {} + | sort -u > "$RUNNER_TEMP/imports"
@@ -63,10 +63,10 @@ jobs:
             ThirdParty/Lattices/.lake/build
             .lake/packages/PFR/.lake/build
             .lake/packages/AddCombi/.lake/build
-          key: lean-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.lock }}-${{ hashFiles('UnityRelations.lean', 'UnityRelations/**/*.lean', 'ThirdParty/Lattices/**/*.lean') }}
+          key: lean-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.lock }}-${{ hashFiles('UnityRelations.lean', 'UnityRelations/**/*.lean', 'UniformCount.lean', 'UniformCount/**/*.lean', 'ThirdParty/Lattices/**/*.lean') }}
           restore-keys: |
             lean-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.lock }}-
-      - name: Build the library
+      - name: Build the proofs of Theorems 1.1 to 1.5
         run: lake --wfail build UnityRelations
       - name: Check statement types, module coverage and axiom dependencies
         shell: bash
@@ -75,4 +75,11 @@ jobs:
           count=$(git ls-files 'UnityRelations.lean' 'UnityRelations/*.lean' | wc -l)
           grep -Fx "Loaded $count project modules." "$RUNNER_TEMP/audit"
           diff -u Lean-audit.txt "$RUNNER_TEMP/audit"
+      - name: Build the uniform bound for fixed complex coefficients
+        run: lake build UniformCount
+      - name: Check both statements of the uniform bound and their axioms
+        shell: bash
+        run: |
+          lake env lean -j1 -DautoImplicit=false AuditUniformCount.lean | tee "$RUNNER_TEMP/uniform-audit"
+          diff -u UniformCount-audit.txt "$RUNNER_TEMP/uniform-audit"
           git diff --exit-code -- lean-toolchain lake-manifest.json lakefile.toml

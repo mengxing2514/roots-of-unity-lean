@@ -1,7 +1,7 @@
 name = "UnityRelations"
 version = "0.1.0"
 fixedToolchain = true
-defaultTargets = ["UnityRelations"]
+defaultTargets = ["UnityRelations", "UniformCount"]
 
 [[require]]
 name = "mathlib"
@@ -19,3 +19,7 @@ path = "ThirdParty/Lattices"
 
 [[lean_lib]]
 name = "UnityRelations"
+
+[[lean_lib]]
+name = "UniformCount"
+moreLeanArgs = ["-DautoImplicit=false"]

@@ -1,0 +1,44 @@
+[explicit-summary.txt]
+2026-12-14T06:27:37.1552253Z START lean -j1 -DautoImplicit=false Audit.lean pid=94604
+2026-12-14T06:27:51.0394816Z END lean exit=0 bytes=2887 errbytes=0
+2026-12-14T06:27:51.0675502Z START leanexport UniformCount -- UniformCount.fixed_complex_bound_explicit pid=104092
+2026-12-14T06:28:32.6513393Z END leanexport exit=0 bytes=424464617 errbytes=0
+2026-12-14T06:28:32.6690986Z JSON header {"meta":{"exporter":{"name":"lean4export","version":"3.1.0"},"format":{"version":"3.1.0"},"lean":{"githash":"611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9","version":"4.36.0"}}}
+2026-12-14T06:28:33.9820413Z SHA256 BB14D141FDAFFDD921B5D633C065D46C5C8FC69D955C282984986249E647AEE3
+2026-12-14T06:28:34.0085780Z START leanchecker --from-export .lake/verification/explicit.ndjson pid=99244
+2026-12-14T06:29:35.3560465Z END leanchecker exit=0 bytes=41 errbytes=0
+
+[explicit-replay.txt]
+Lean default kernel accepts the solution
+
+[explicit-kernels.log]
+2026-12-14T06:29:41.2913480Z SHA256 BB14D141FDAFFDD921B5D633C065D46C5C8FC69D955C282984986249E647AEE3
+2026-12-14T06:29:41.6243697Z START leanchecker-paranoid --from-export explicit.ndjson pid=84800
+2026-12-14T06:30:54.3162550Z END leanchecker-paranoid exit=0 bytes=41 errbytes=0
+2026-12-14T06:30:54.9041937Z START nanoda_bin explicit-nanoda.json pid=110484
+2026-12-14T06:31:34.3446161Z END nanoda_bin exit=0 bytes=0 errbytes=0
+2026-12-14T06:31:35.4696891Z START lean4lean --import explicit.ndjson pid=61880
+2026-12-14T06:33:11.3761377Z END lean4lean exit=0 bytes=27 errbytes=0
+2026-12-14T06:33:12.2737954Z START con-leche explicit.ndjson pid=29936
+2026-12-14T06:34:04.7501854Z END con-leche exit=0 bytes=52 errbytes=162
+2026-12-14T06:34:05.5126403Z START con-ron explicit.ndjson pid=104988
+2026-12-14T06:35:12.5386582Z END con-ron exit=0 bytes=50 errbytes=160
+2026-12-14T06:35:13.5601553Z Complete
+
+[explicit-leanchecker-paranoid.out]
+Lean default kernel accepts the solution
+
+[explicit-lean4lean.out]
+checked 57792 declarations
+
+[explicit-con-leche.out]
+con-leche: accepted 57791 declarations (--verified)
+
+[explicit-con-leche.err]
+con-leche: 1 inductive blocks modelled in-process: Lean.Syntax (30 generated records, checked by the fold as declarations and not counted as records of the file)
+
+[explicit-con-ron.out]
+con-ron: accepted 57791 declarations (--verified)
+
+[explicit-con-ron.err]
+con-ron: 1 inductive blocks modelled in-process: Lean.Syntax (30 generated records, checked by the fold as declarations and not counted as records of the file)

@@ -76,8 +76,8 @@ standard axioms. -/
 #print axioms Unity.Growth.ordered_limit
 #print axioms Unity.Growth.critical_sum
 
-/- Conditional steps towards Theorem 1.6. The types exhibit the inputs
-still supplied by the mathematical proof. -/
+/- These conditional estimates belong to the earlier tree argument.
+The full bound has a separate proof and audit in AuditUniformCount.lean. -/
 #check Unity.TreeCharge.Record.penalty_le
 #check Unity.RecordMass.balance
 #check Unity.RecordMass.solution_count

@@ -2,7 +2,7 @@
 
 Wenxuan Chen · [ORCID 0009-0007-1108-7147](https://orcid.org/0009-0007-1108-7147) · [Verification runs](https://github.com/mengxing2514/roots-of-unity-lean/actions/workflows/verify.yml)
 
-This repository contains Lean proofs of **Theorems 1.1–1.5** of the paper and two parts of the argument for **Theorem 1.6**. Start with [UnityRelations.lean](UnityRelations.lean). The [audit report](Lean-audit.txt) gives the types of the five main results, the definitions used to state them and the hypotheses in the partial results.
+This repository contains Lean proofs of Theorems 1.1–1.6 of the revised paper. The two libraries have separate entry points. [UnityRelations](UnityRelations.lean) treats prescribed sums, growth, colouring and variable coefficients. [UniformCount](UniformCount.lean) proves the uniform factorial bound for arbitrary fixed complex coefficients. The [verification instructions](#reproduce-the-verification) include both audits and kernel replay.
 
 ## Main theorems
 
@@ -15,6 +15,7 @@ In a vanishing sum, minimality means that no nonempty proper subsum vanishes. We
 | 1.3 | [`Unity.theorem_1_3`](UnityRelations/ColourTheorem.lean) | Finite colourings at every positive integer height, with the same sharp leading constant for ordinary and fractional colouring. |
 | 1.4 | [`Unity.theorem_1_4`](UnityRelations/HeightTheorem.lean) | Matching bounds for variable integer coefficients, uniform in their height. The lower bound allows all roots to be distinct and the last coefficient to equal $-1$. |
 | 1.5 | [`Unity.theorem_1_5`](UnityRelations/RationalTheorem.lean) | Matching bounds for variable rational coefficients, a construction of a prescribed common order and a criterion on the allowed prime factors. |
+| 1.6 | [`UniformCount.fixed_complex_bound`](UniformCount.lean) | Finiteness and a uniform bound $k!C^k$ over all fixed nonzero complex coefficients, with an [explicit constant](UniformCount-audit.txt). |
 
 ### Prescribed sums and growth
 
@@ -56,39 +57,71 @@ Restricting the orders to prime factors in $\mathcal P$ gives $R_{\mathcal P}(k)
 
 The proofs share a [row estimate](UnityRelations/RowSampling.lean) obtained by sampling conjugates along two directions and [interpolating in two powers](UnityRelations/DividedRows.lean). The height argument uses [two trials for partial recovery](UnityRelations/ProbeSupport.lean), [successive differences](UnityRelations/MiddleScan.lean) and [a collision estimate for the remaining rows](UnityRelations/LeafEstimate.lean).
 
-## Scope of Theorem 1.6
+## Fixed complex coefficients
 
-Here one complex coefficient vector is fixed for all solutions being counted. The full bound is proved in the paper. The Lean development treats two steps.
+Theorem 1.6 fixes one tuple $a=(a_1,\ldots,a_k)$ of nonzero complex coefficients. The [two final declarations](UniformCount.lean) give the following statement with an explicit constant and with an existential constant. One constant works for every $k\ge2$ and every $a$.
 
-* [`Unity.TreeCharge.Record.penalty_le`](UnityRelations/TreeCharge.lean) bounds the accumulated logarithmic loss for a valid tree given local estimates and a lower bound for the product of its weights.
-* [`Unity.RecordMass.balance` and `Unity.RecordMass.solution_count`](UnityRelations/RecordMass.lean) derive balance from a reciprocal fixed point and bound a finite family of solutions given the local rotation estimate and disjoint record sets of sufficient mass.
+Writing $M(a)$ for the number of ordered nondegenerate solutions with $z_k=1$, we have
 
-The Fourier estimates, the construction of the trees, existence of the common fixed point and verification of these inputs for the actual solutions are supplied in the paper. The [audit](Audit.lean) prints the conditional statements explicitly.
+$$
+M(a)\le k!\,(2^{1\,000\,000})^k.
+$$
+
+The proof includes finiteness. The roots may repeat and may have arbitrary orders. A [finite subset argument](UniformCount/RootTransfer.lean) passes from each finite cyclic group to all roots of unity. This also bounds any restriction on their orders by inclusion.
+
+* [DenseBound](UniformCount/DenseBound.lean) supplies a dissociated set of density at least $2^{-26}$ in every finite group of roots.
+* [LocalPFRMeasure](UniformCount/LocalPFRMeasure.lean) applies the entropy form of the polynomial Freiman–Ruzsa theorem. [DoubleMinor](UniformCount/DoubleMinor.lean) and [TrialParts](UniformCount/TrialParts.lean) use linear information to partition the entries of a shuffled array.
+* [TrialError](UniformCount/TrialError.lean) bounds the cost of predicting the next bit of a row label. [TrialDecode](UniformCount/TrialDecode.lean) reconstructs the rows, and [TallyAssembly](UniformCount/TallyAssembly.lean) combines the estimates.
+
+The revised paper uses a different numerical argument to obtain $k!\,2^{494k}$. Its sharper bounds, including $\lambda_{\mathrm{ord}}>3.0836$ and the lower bound $2e^\gamma$ for a single sequence of positive integer coefficients, are proved in the text. The Lean results above use $59/20$ and $2^{1\,000\,000}$.
+
+The [first version of the repository](https://github.com/mengxing2514/roots-of-unity-lean/tree/8cb6705d9d9e767a4557b7fd6179d6ccce186583) included two conditional steps from an earlier proof using trees. They remain available in [TreeCharge](UnityRelations/TreeCharge.lean) and [RecordMass](UnityRelations/RecordMass.lean). The proof in `UniformCount` is independent of them.
 
 ## Reproduce the verification
 
-Install [Elan](https://leanprover-community.github.io/install/) and Git. Run the following commands at the root of a clean checkout.
+Install [Elan](https://leanprover-community.github.io/install/) and Git. From the repository root, fetch the Mathlib cache with `lake exe cache get`. Each target can be checked separately.
+
+### Theorems 1.1 to 1.5
 
 ```sh
-lake exe cache get
 lake --wfail build UnityRelations
 lake env lean -j1 -DwarningAsError=true Audit.lean
 ```
 
-The [workflow](.github/workflows/verify.yml) skips changes confined to Markdown files and limits the Mathlib download to the modules used by the project and its dependencies. It restores compiled proofs for the same toolchain and dependency versions when available. Lake then checks the build traces and rebuilds affected modules. To verify from source without the project cache, select **Run workflow** and tick the clean build option.
+[Audit.lean](Audit.lean) checks every exported declaration of `UnityRelations` and prints the main statements and definitions. The [audit report](Lean-audit.txt) includes the hypotheses of the earlier tree estimates.
 
-The workflow checks the number of loaded project modules against the tracked sources and compares the types and axiom report with [Lean-audit.txt](Lean-audit.txt). The audit checks the transitive dependencies of every exported declaration in the project, including definitions and generated declarations. Only `propext`, `Classical.choice` and `Quot.sound` are allowed.
+### Theorem 1.6
 
-For a separate kernel check, export the five proofs and their dependencies and replay them in an empty environment. The export needs about 1 GB of disk space. Use a shell that preserves UTF-8 when redirecting standard output.
+```sh
+lake build UniformCount
+lake env lean -j1 -DautoImplicit=false AuditUniformCount.lean
+```
+
+[AuditUniformCount.lean](AuditUniformCount.lean) prints the main statements, the proof of the explicit bound and the axiom dependencies of both results and four intermediate theorems. The [report](UniformCount-audit.txt) lists only `propext`, `Classical.choice` and `Quot.sound`. The [source checksums](verification/UniformCount/SHA256SUMS) cover 135 Lean files including three shared modules and the audit. On a checkout with LF line endings, run `sha256sum -c verification/UniformCount/SHA256SUMS` from the root.
+
+### Kernel replay
+
+Use a shell that preserves UTF-8 when redirecting standard output. The exports require roughly 1.5 GB of disk space in total.
 
 ```sh
 lake env leanexport UnityRelations -- Unity.theorem_1_1 Unity.theorem_1_2 Unity.theorem_1_3 Unity.theorem_1_4 Unity.theorem_1_5 > .lake/proofs.ndjson
 lake env leanchecker --from-export .lake/proofs.ndjson
+
+lake env leanexport UniformCount -- UniformCount.fixed_complex_bound_explicit > .lake/explicit.ndjson
+lake env leanchecker --from-export .lake/explicit.ndjson
 ```
+
+The [replay log](verification/UniformCount/replay.txt) and [export summary](verification/UniformCount/check_export_explicit.json) record checks of the standalone `UniformCount` proof before it was incorporated here. The default kernel and five further checks used the same export. Some checkers share code and count declarations differently. An export from a fresh build may use different internal numbering. To check the structure and axiom list of a new export, run the following command in addition to kernel replay.
+
+```sh
+python verification/UniformCount/check_export.py .lake/explicit.ndjson --expect UniformCount.fixed_complex_bound_explicit
+```
+
+The [workflow](.github/workflows/verify.yml) builds the two libraries and compares their audit outputs with the reports above. For a build without the project cache, select **Run workflow** and tick the clean build option.
 
 ## Dependencies and acknowledgements
 
-The [toolchain](lean-toolchain) and [manifest](lake-manifest.json) pin Lean 4.36.0, [Mathlib v4.36.0](https://github.com/leanprover-community/mathlib4/tree/fc4f59e577feb1a4956671bc04ac18aaaf8cd842) and [PFR](https://github.com/teorth/pfr/tree/54dc86a9c2eb28daf5b9f7593205cdc12345f27c). In particular, [`weak_PFR_int`](https://github.com/teorth/pfr/blob/54dc86a9c2eb28daf5b9f7593205cdc12345f27c/PFR/WeakPFR.lean#L1025) supplies the dimension estimate.
+The [toolchain](lean-toolchain) and [manifest](lake-manifest.json) pin Lean 4.36.0, [Mathlib v4.36.0](https://github.com/leanprover-community/mathlib4/tree/fc4f59e577feb1a4956671bc04ac18aaaf8cd842) and [PFR](https://github.com/teorth/pfr/tree/54dc86a9c2eb28daf5b9f7593205cdc12345f27c). In particular, [`weak_PFR_int`](https://github.com/teorth/pfr/blob/54dc86a9c2eb28daf5b9f7593205cdc12345f27c/PFR/WeakPFR.lean#L1025) supplies the dimension estimate. The proof for arbitrary coefficients uses [the improved entropy bound](https://github.com/teorth/pfr/blob/54dc86a9c2eb28daf5b9f7593205cdc12345f27c/PFR/ImprovedPFR.lean).
 
 The [lattice package](ThirdParty/Lattices/README.md) adapts a subset of Anthropic's formal mathematics project. The proof of Mertens' estimate uses [files from the PrimeNumberTheoremAnd project](UnityRelations/Vendor/PNT/NOTICE.md). Each directory includes its upstream licence and provenance.
 
